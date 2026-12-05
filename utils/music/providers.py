@@ -59,13 +59,25 @@ PROVIDER_SPECS = {
         "native_only": False,
         "partial": ("amsearch:{title} - {author}",),
     },
+    # The YouTube Plugin is the native YouTube playback/search path.
+    # Keep ytsearch attached to the "youtube" manager, as in MuseHeart.
     "youtube": {
+        "prefix": "ytsearch",
+        "managers": ("youtube",),
+        "auto_add": False,
+        "native_only": True,
+        "partial": ('ytsearch:"{isrc}"', 'ytsearch:"{title} - {author}"'),
+    },
+    # LavaSrc YouTube Music search is a separate, opt-in search provider.
+    "youtubemusic": {
         "prefix": "ytmsearch",
         "managers": ("youtube",),
         "auto_add": False,
         "native_only": True,
         "partial": ('ytmsearch:"{isrc}"', 'ytmsearch:"{title} - {author}"'),
     },
+    # Optional LavaSrc yt-dlp source. It is not inferred from the YouTube
+    # Plugin's "youtube" manager and remains disabled unless explicitly present.
     "ytdlp": {
         "prefix": "ytsearch",
         "managers": ("ytdlp",),
@@ -243,12 +255,6 @@ def sync_node_providers(node):
     for source, spec in PROVIDER_SPECS.items():
         prefix = spec["prefix"]
         manager_available = any(manager in available_managers for manager in spec["managers"])
-
-        # Both youtube-source and LavaSrc yt-dlp report the manager name "youtube".
-        # ytsearch is supported by either implementation, so its configured prefix
-        # must not depend on a distinct "ytdlp" sourceManagers entry.
-        if source == "ytdlp" and "youtube" in available_managers:
-            manager_available = True
 
         allowed = not native_only or spec["native_only"]
 
