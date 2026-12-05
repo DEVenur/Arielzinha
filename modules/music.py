@@ -7244,7 +7244,7 @@ class Music(commands.Cog):
                 try:
                     tracks = await n.get_tracks(
                         search_query, track_cls=LavalinkTrack, playlist_cls=LavalinkPlaylist, requester=user.id,
-                        #check_title=80
+                        check_title=80 if search_query.startswith("jssearch:") else None
                     )
                 except Exception as e:
                     #traceback.print_exc()
