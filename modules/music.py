@@ -7201,7 +7201,8 @@ class Music(commands.Cog):
             elif source == "youtube":
                 # Keep one YouTube button while selecting whichever search prefix
                 # is active on the current node.
-                providers = [p for p in ("ytmsearch", "ytsearch") if p in n.search_providers]
+                # Prefer the standard YouTube search prefix, then fall back to YouTube Music.
+                providers = [p for p in ("ytsearch", "ytmsearch") if p in n.search_providers]
                 providers.extend(p for p in n.search_providers if p not in providers)
             elif source:
                 providers = [s for s in n.search_providers if s != source]
