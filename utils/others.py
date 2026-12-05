@@ -563,7 +563,7 @@ dz_url_regex = re.compile(r"(https?://)?(www\.)?deezer\.com/(?P<countrycode>[a-z
 sp_url_regex = re.compile(r"^(https?://)?(www\.)?(open\.spotify\.com|spotify\.com)/.+")
 tw_url_regex = re.compile(r"^(https?://)?(www\.)?(twitch\.tv)/([A-Za-z0-9_]{4,25})(/.+)?")
 am_url_regex = re.compile(r"(https?://)?(www\.)?music\.apple\.com/((?P<countrycode>[a-zA-Z]{2})/)?(?P<type>album|playlist|artist|song)(/[a-zA-Z\w\d\-]+)?/(?P<identifier>[a-zA-Z\d\-.]+)(\?i=(?P<identifier2>\d+))?")
-js_url_regex = re.compile(r"(https?://)(www\.)?jiosaavn\.com/(song|album|featured|artist)/([a-zA-Z0-9-_]+)")
+js_url_regex = re.compile(r"^https://www\.jiosaavn\.com/(?:album|featured|song|s/playlist|artist)/[^/?#]+/[A-Za-z0-9_,\-]+(?:[/?#].*)?$", re.IGNORECASE)
 
 music_source_emoji_data = {
     "youtube": "<:youtube:647253940882374656>",
@@ -630,6 +630,9 @@ def music_source_emoji_url(url: str):
 
     if am_url_regex.match(url):
         return music_source_emoji_data["applemusic"], "applemusic"
+
+    if js_url_regex.match(url):
+        return music_source_emoji_data["jiosaavn"], "jiosaavn"
 
     if url == ">> saved_queue <<":
         return "💾", ""
