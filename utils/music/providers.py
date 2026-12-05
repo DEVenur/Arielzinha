@@ -290,9 +290,16 @@ def sync_node_providers(node):
             for manager in managers:
                 node.native_sources.discard(manager)
 
-    # LavaSrc's "youtube" manager is YouTube Music search-only. Actual
-    # YouTube playback belongs to the separate yt-dlp source.
-    if "youtube" in available_managers and "ytdlp" not in available_managers:
+    # The "youtube" source manager name is shared by the YouTube Plugin
+    # and LavaSrc's YouTube Music/yt-dlp integrations. Do not infer that native
+    # YouTube playback is unavailable from the absence of a separate "ytdlp"
+    # manager: the YouTube Plugin can provide playback under the same name.
+    # Respect the explicit node preference when deciding whether to disable it.
+    if (
+        "youtube" in available_managers
+        and "ytdlp" not in available_managers
+        and not node.prefer_youtube_native_playback
+    ):
         node.native_sources.discard("youtube")
 
     return providers
