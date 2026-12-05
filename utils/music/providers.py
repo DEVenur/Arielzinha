@@ -256,7 +256,10 @@ def sync_node_providers(node):
         prefix = spec["prefix"]
         manager_available = any(manager in available_managers for manager in spec["managers"])
 
-        allowed = not native_only or spec["native_only"]
+        # Keep providers explicitly selected by the operator even when the
+        # node is configured to auto-enable only native providers. This lets
+        # LavaSrc mirror/search providers remain available for YouTube fallback.
+        allowed = not native_only or spec["native_only"] or prefix in configured
 
         # YouTube search prefixes remain opt-in through SEARCH_PROVIDERS.
         should_enable = prefix in configured or spec["auto_add"]
